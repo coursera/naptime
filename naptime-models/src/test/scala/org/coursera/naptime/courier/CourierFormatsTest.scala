@@ -298,6 +298,17 @@ class CourierFormatsTest extends AssertionsForJUnit {
   }
 
   @Test
+  def testNestedRecordFieldWithNonObjectValueIsJsError(): Unit = {
+    implicit val complexFormat = CourierFormats.recordTemplateFormats[TestPositiveIntComplex]
+
+    Seq(""" "x" """, "1", "true", "[]").foreach { badPair =>
+      val json = s"""{ "pair": $badPair, "elements": [] }"""
+      val jsResult = Json.parse(json).validate[TestPositiveIntComplex]
+      assert(jsResult.isError, s"Expected JsError for pair=$badPair")
+    }
+  }
+
+  @Test
   def testRecordTemplateFormatsMaterialized(): Unit = {
     implicit val complexFormat = CourierFormats.recordTemplateFormats[TestPositiveIntComplex]
     implicit val mapFormat = CourierFormats.recordTemplateFormats[TestPositiveIntPairMapRecord]

@@ -519,8 +519,10 @@ object CourierFormats extends StrictLogging {
         jsObjectToRecord(schemaPath, jsObject, recordSchema)
       case JsString(stringKey) if properties.get(codecAnnotation) == stringKeyName =>
         val codec = new StringKeyCodec(recordSchema)
-        val dataMap = codec.bytesToMap(stringKey.getBytes("UTF-8"))
-        dataMap
+        codec.bytesToMap(stringKey.getBytes("UTF-8"))
+      case unsupported =>
+        throw new ReadException(
+          s"Expected a JSON object for ${recordSchema.getFullName} but got ${unsupported.getClass.getSimpleName}")
     }
   }
 
